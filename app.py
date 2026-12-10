@@ -11,7 +11,7 @@ from institutional_intelligence import render_institutional_intelligence
 # ---------------- PAGE CONFIGURATION ----------------
 
 st.set_page_config(
-    page_title="Global Financial Intelligence",
+    page_title="GFI",
     page_icon="🌍",
     layout="wide"
 )
