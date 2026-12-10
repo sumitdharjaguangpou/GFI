@@ -5,9 +5,8 @@ import requests
 import feedparser
 import plotly.graph_objects as go
 from datetime import datetime
-from modules.corporate_announcements import render_corporate_announcements
-
-from modules.institutional_intelligence import render_institutional_intelligence
+from corporate_announcements import render_corporate_announcements
+from institutional_intelligence import render_institutional_intelligence
 
 # ---------------- PAGE CONFIGURATION ----------------
 
