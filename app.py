@@ -215,7 +215,7 @@ def get_crypto():
 
 if section == "Overview":
 
-    st.title("🌍 Global Financial Intelligence")
+    st.title("🌍 GFI")
 
     st.caption(
         f"Financial intelligence dashboard | "
