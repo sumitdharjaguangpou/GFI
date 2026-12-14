@@ -34,6 +34,9 @@ from modules.market_news import (
     render_indian_news
 )
 
+# NEW: AI MARKET INTELLIGENCE
+from modules.ai_market_intelligence import render_ai_market_intelligence
+
 
 # ==========================================
 # APPLY APPLICATION DESIGN
@@ -43,24 +46,40 @@ apply_custom_styles()
 
 
 # ==========================================
-# PAGE REGISTRY (label -> render function)
-# Order here is the order shown in the sidebar.
+# PAGE REGISTRY
 # ==========================================
 
 PAGES = {
+
     "Overview": render_overview,
+
     "Global Markets": render_global_markets,
+
     "Market Intelligence": render_market_intelligence,
+
+    # NEW AI MODULE
+    "AI Market Intelligence": render_ai_market_intelligence,
+
     "Economic Intelligence": render_economic_overview,
+
     "Financial Events Calendar": render_events_calendar,
+
     "Stock Analysis": render_stock_analysis,
+
     "Company Fundamentals": render_company_fundamentals,
+
     "Corporate Announcements": render_corporate_announcements,
+
     "Institutional Intelligence": render_institutional_intelligence,
+
     "Global Market News": render_global_news,
+
     "Indian Market News": render_indian_news,
+
     "Company News": render_company_news,
+
     "Cryptocurrency": render_crypto,
+
 }
 
 
@@ -81,14 +100,19 @@ st.sidebar.markdown(
     unsafe_allow_html=True,
 )
 
+
 section = st.sidebar.radio(
     "Navigation",
     list(PAGES.keys()),
     label_visibility="collapsed",
 )
 
+
 st.sidebar.markdown("---")
-st.sidebar.caption("Your Financial Intelligence Platform")
+
+st.sidebar.caption(
+    "Your Financial Intelligence Platform"
+)
 
 
 # ==========================================
