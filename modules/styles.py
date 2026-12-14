@@ -372,26 +372,73 @@ a:hover { color: var(--blue-600); text-decoration: underline; }
 
 
 /* =====================================================
-   RESPONSIVE
+   RESPONSIVE DESIGN
 ===================================================== */
+
 @media (max-width: 1100px) {
-    .main .block-container, [data-testid="stMainBlockContainer"] {
-        padding: 2.6rem 1.1rem 1rem 1.1rem !important;
+
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+
+        padding: 1.5rem 1.1rem 1rem 1.1rem !important;
+
     }
+
 }
+
+
 @media (max-width: 640px) {
-    .main .block-container, [data-testid="stMainBlockContainer"] {
-        padding: 2.6rem .75rem 1rem .75rem !important;
+
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+
+        padding: 1rem .65rem .85rem .65rem !important;
+
     }
-    h1 { font-size: 1.3rem !important; }
-    .gfi-header { padding: .55rem .75rem; }
-    .gfi-header .title { font-size: 1rem; }
-    .gfi-header .subtitle { display: none; }
-    .gfi-header .clock .date { font-size: .68rem; }
-    .gfi-header .clock .time { font-size: .9rem; }
-    .gfi-section .hint { display: none; }
-    [data-testid="stMetricValue"] { font-size: 1.05rem !important; }
+
+    h1 {
+        font-size: 1.3rem !important;
+    }
+
+    h2 {
+        font-size: 1.15rem !important;
+    }
+
+    h3 {
+        font-size: 1rem !important;
+    }
+
+    .gfi-header {
+        padding: .55rem .65rem;
+        gap: .4rem;
+    }
+
+    .gfi-header .title {
+        font-size: 1rem;
+    }
+
+    .gfi-header .subtitle {
+        display: none;
+    }
+
+    .gfi-header .clock .date {
+        font-size: .65rem;
+    }
+
+    .gfi-header .clock .time {
+        font-size: .85rem;
+    }
+
+    .gfi-section .hint {
+        display: none;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 1.05rem !important;
+    }
+
 }
+```
 </style>
 """
 
