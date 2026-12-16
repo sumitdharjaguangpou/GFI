@@ -28,6 +28,7 @@ from modules.global_markets import render_global_markets
 from modules.market_intelligence import render_market_intelligence
 from modules.economic_intelligence import render_economic_overview
 from modules.events_calendar import render_events_calendar
+from modules.ai_market_impact import render_ai_market_impact
 
 from modules.market_news import (
     render_global_news,
@@ -59,6 +60,8 @@ PAGES = {
 
     # NEW AI MODULE
     "AI Market Intelligence": render_ai_market_intelligence,
+    
+    "AI Market Impact Analysis": render_ai_market_impact,
 
     "Economic Intelligence": render_economic_overview,
 
