@@ -295,6 +295,12 @@ Output rules
 """
 
 
+COMPACT_RULES = """
+Length limit (overrides the rules above): at most 2 items per list, one short
+sentence per field, at most 3 evidence_ids per finding.
+"""
+
+
 # ==========================================
 # GROQ AI ANALYSIS
 # ==========================================
@@ -350,30 +356,42 @@ def generate_market_impact_analysis(source_payload):
 
     is_gpt_oss = model.startswith("openai/gpt-oss")
     strict = is_gpt_oss
-    effort = "high"
-    max_tokens = 6000
-    data = source_payload
+    compact = False  # shorter report that fits small token allowances
     error = "The AI request failed."
 
     for attempt in range(4):
+        data = source_payload
+        rules = SYSTEM_PROMPT
+        effort, max_tokens = "high", 8000
+        if compact:
+            data = {**data, "financial_news": data["financial_news"][:8]}
+            rules += COMPACT_RULES
+            effort = "low"
         if strict:
-            system = SYSTEM_PROMPT
+            system = rules
             response_format = {
                 "type": "json_schema",
                 "json_schema": {"name": "market_impact", "strict": True,
                                 "schema": REPORT_SCHEMA},
             }
         else:
-            system = (SYSTEM_PROMPT + "\nReturn JSON matching this schema:\n"
+            system = (rules + "\nReturn JSON matching this schema:\n"
                       + json.dumps(REPORT_SCHEMA, separators=(",", ":")))
             response_format = {"type": "json_object"}
+
+        user = "Analyze this source data:\n" + json.dumps(
+            data, ensure_ascii=False, separators=(",", ":"), default=str)
+        if compact:
+            # Input and output share Groq's free 8,000 tokens per minute,
+            # so give the answer whatever the input leaves (rough estimate).
+            used = (len(system) + len(user) + len(json.dumps(REPORT_SCHEMA))) // 3
+            max_tokens = max(2500, min(5000, 7800 - used))
 
         body = {
             "model": model,
             "messages": [
                 {"role": "system", "content": system},
-                {"role": "user", "content": "Analyze this source data:\n" + json.dumps(
-                    data, ensure_ascii=False, separators=(",", ":"), default=str)},
+                {"role": "user", "content": user},
             ],
             "temperature": 0.2,
             "max_completion_tokens": max_tokens,
@@ -393,8 +411,9 @@ def generate_market_impact_analysis(source_payload):
                 choice = response.json()["choices"][0]
                 if choice.get("finish_reason") == "length":
                     error = "The report was cut off by the token limit."
-                    # leaves more of the budget for the answer
-                    effort = "low" if effort == "low" else "medium"
+                    if compact:
+                        break
+                    compact = True
                     continue
                 report = extract_json(choice["message"]["content"])
                 return validate_report(report, source_payload), None
@@ -405,26 +424,28 @@ def generate_market_impact_analysis(source_payload):
                 detail = response.text[:300]
             error = f"Groq API error ({response.status_code}): {detail}"
 
-            if response.status_code == 400:
+            # In JSON mode, running out of tokens can also arrive as a 400
+            cut_off = (response.status_code == 400
+                       and "max completion tokens" in str(detail).lower())
+            if cut_off or response.status_code == 413:
+                if compact:
+                    break
+                compact = True
+            elif response.status_code == 400:
                 strict = False
-            elif response.status_code == 413:
-                # Request too large for the account limit: shrink it
-                # (Groq's free plan allows 8,000 tokens per minute for gpt-oss-120b)
-                effort, max_tokens = "low", 3000
-                data = {**data, "financial_news": data["financial_news"][:10]}
             elif response.status_code == 429 or response.status_code >= 500:
                 try:
                     wait = float(response.headers.get("retry-after", 2 ** attempt))
                 except ValueError:
                     wait = 2 ** attempt
-                if wait > 30:
+                if wait > 65:  # the per-minute allowance resets within this
                     return None, f"{error} Please try again later."
                 time.sleep(wait)
             else:
                 return None, error
         except requests.Timeout:
             error = "The AI request timed out. Please try again."
-            effort = "medium"
+            compact = True
         except (requests.RequestException, KeyError, IndexError,
                 ValueError, TypeError) as exc:
             error = f"Unable to generate the AI analysis: {exc}"
